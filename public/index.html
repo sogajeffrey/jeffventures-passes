@@ -4,11 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Ski Pass Resorts — Pick Your Passes, See Your Mountains | JeffVentures</title>
-<meta name="description" content="Pick the ski passes you have — Ikon Full, Epic Local, Indy Base — and see every resort you can ski in 2026-27 on one map and list, with days allowed and blackout dates. 382 resorts, 20 countries." />
+<meta name="description" content="Pick the ski passes you have — Ikon, Epic, Indy, Mountain Collective, Powder Alliance, Cali Pass and more — and see every resort you can ski in 2026-27 on one map and list, with days allowed and blackout dates. 414 resorts, 20 countries, 11 passes." />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1526'/><polygon points='8,48 26,18 44,48' fill='%23f59e0b'/><polygon points='22,54 42,24 62,54' fill='%2338bdf8'/><polygon points='26,18 19,30 23,28 26,32 29,27 33,30' fill='%23ffffff'/></svg>" />
 <meta name="theme-color" content="#0b1526" />
 <meta property="og:title" content="Ski Pass Resorts — Pick Your Passes, See Your Mountains" />
-<meta property="og:description" content="Ikon Full, Epic Local and Indy Base resorts for 2026-27 on one configurable map: days allowed, blackouts, 382 resorts in 20 countries." />
+<meta property="og:description" content="11 ski passes for 2026-27 on one configurable map: Ikon, Epic, Indy, Mountain Collective, Powder Alliance and Cali Pass resorts with days allowed and blackouts — 414 resorts in 20 countries." />
 <meta property="og:url" content="https://passes.jeffventures.org/" />
 <meta property="og:type" content="website" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -35,9 +35,13 @@
   .sec-sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
 
   /* pass picker */
-  .picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:18px}
+  .picker{margin-top:18px}
+  .pass-group{margin-top:18px}
+  .pass-group:first-child{margin-top:0}
+  .pass-group h3{font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:0 0 9px}
+  .picker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
   .pass-card{text-align:left;cursor:pointer;background:var(--card);color:var(--ink);
-    border:2px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;
+    border:2px solid var(--line);border-radius:var(--radius);padding:14px 15px 12px;
     font:inherit;transition:border-color .15s,background .15s,opacity .15s;opacity:.62}
   .pass-card:hover{background:var(--card2);opacity:.85}
   .pass-card[aria-pressed="true"]{opacity:1;background:var(--card2)}
@@ -47,7 +51,7 @@
   .pass-card .check{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.05em;
     text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink3)}
   .pass-card[aria-pressed="true"] .check{color:#0b1526;background:var(--blue);border-color:var(--blue)}
-  .pass-card .count{font-size:26px;font-weight:800;margin:8px 0 0}
+  .pass-card .count{font-size:23px;font-weight:800;margin:7px 0 0}
   .pass-card .count small{font-size:13px;font-weight:600;color:var(--ink3)}
   .pass-card .blurb{color:var(--ink2);font-size:13.5px;margin:4px 0 0}
   .picker-note{color:var(--ink3);font-size:13px;margin:10px 0 0}
@@ -77,6 +81,10 @@
   .leaflet-popup-content{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .leaflet-popup-content b{font-size:15px}
   .map-note{color:var(--ink3);font-size:12.5px;margin:8px 0 0}
+  .legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin:0 0 12px;font-size:13px;color:var(--ink2)}
+  .legend .item{display:inline-flex;align-items:center;gap:7px}
+  .legend .dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.55);flex:0 0 auto}
+  .legend .dot.multi{background:#fff;border-color:#fff;box-shadow:inset 0 0 0 3px var(--bg)}
 
   /* list */
   .region{margin-top:22px}
@@ -103,8 +111,8 @@
   <header>
     <h1>Ski Pass Resorts <span>2026–27</span></h1>
     <p class="sub">Pick the passes you have and this page populates itself: every mountain you can ski,
-    on one map and one list, with days allowed and blackout dates. Ikon Full, Epic Local and Indy Base
-    to start — 382 resorts across 20 countries.</p>
+    on one map and one list, with days allowed and blackout dates. Eleven passes to choose from —
+    414 resorts across 20 countries.</p>
   </header>
 
   <section aria-labelledby="picker-h">
@@ -112,7 +120,7 @@
     <p class="sec-sub" id="picker-sub">Tap a pass to add or remove it. Your picks are saved on this device and encoded in the link, so you can share your exact setup.</p>
     <div class="picker" id="picker"></div>
     <div class="picker-actions">
-      <button class="action" id="select-all" type="button">Select all three</button>
+      <button class="action" id="select-all" type="button">Select all</button>
       <button class="action" id="clear-all" type="button">Clear</button>
       <button class="action" id="copy-link" type="button">Copy share link</button>
       <span class="picker-note" id="copy-note" role="status"></span>
@@ -129,6 +137,7 @@
   <section aria-labelledby="map-h">
     <h2 id="map-h">Map</h2>
     <p class="sec-sub">Pins are colored by pass. A white-ringed pin is on more than one of your selected passes.</p>
+    <div class="legend" id="legend"></div>
     <div id="map" role="application" aria-label="Map of resorts on your selected passes"></div>
     <p class="map-note" id="map-note"></p>
   </section>
@@ -144,6 +153,7 @@
         <option value="unlimited">Unlimited</option>
         <option value="7">7+ days</option>
         <option value="5">5 days</option>
+        <option value="3">3 days</option>
         <option value="2">2 days</option>
       </select>
       <select id="f-blackouts" aria-label="Filter by blackout dates">
@@ -163,10 +173,15 @@
   <footer>
     <p><b>About this data.</b> Resort lists, days allowed and blackout dates compiled December 2026 for the
     2026–27 season from the official pass pages:
-    <a href="https://www.ikonpass.com/en/shop-passes/ikon-pass">Ikon Pass</a>,
-    <a href="https://www.epicpass.com/passes/epic-local-pass.aspx">Epic Local</a> (plus Epic's
-    <a href="https://www.epicpass.com/info/peak-restricted-dates.aspx">peak-restricted dates</a>) and
-    <a href="https://www.indyskipass.com/our-resorts">Indy Pass</a>. Indy Base blackouts use published
+    <a href="https://www.ikonpass.com/en/shop-passes/ikon-pass">Ikon</a>,
+    <a href="https://www.epicpass.com/passes/epic-pass.aspx">Epic</a> (plus Epic's
+    <a href="https://www.epicpass.com/info/peak-restricted-dates.aspx">peak-restricted dates</a>),
+    <a href="https://www.indyskipass.com/our-resorts">Indy</a>,
+    <a href="https://mountaincollective.com/">Mountain Collective</a>,
+    <a href="https://www.powderalliance.com/resorts">Powder Alliance</a> and
+    <a href="https://www.thecalipass.com/buynow">Cali Pass</a>. Powder Alliance is a reciprocal
+    benefit (3 free days at each other member resort with a qualified unrestricted season pass at a
+    member resort), not a pass sold separately. Indy Base blackouts use published
     per-resort dates where available and the standard Indy Base windows otherwise — confirm before you go.
     Passes change their rosters; always verify access, reservations and blackouts with the pass before a trip.</p>
     <p>Five Indy resorts have no verified coordinates yet and appear in the list only, never as guessed pins:
@@ -183,7 +198,14 @@
   /* Pass registry — add a pass here plus its resorts in data/resorts.json
      (each resort entry carries a "pass" id) and the picker, map, list and
      summary pick it up automatically. */
-  var PASS_ORDER = ['ikon', 'epic_local', 'indy_base'];
+  var PASS_GROUPS = [
+    { label: 'Ikon', ids: ['ikon', 'ikon_base'] },
+    { label: 'Epic', ids: ['epic', 'epic_local', 'tahoe_local'] },
+    { label: 'Indy', ids: ['indy_base', 'indy_plus', 'indy_addon'] },
+    { label: 'More passes', ids: ['mountain_collective', 'powder_alliance', 'cali'] }
+  ];
+  var PASS_ORDER = PASS_GROUPS.reduce(function (a, g) { return a.concat(g.ids); }, []);
+  var DEFAULT_PASSES = ['ikon', 'epic_local', 'indy_base'];
   var LS_KEY = 'jv-passes-v1';
 
   var DATA = null;          // {season, compiled, passes:{}, resorts:[]}
@@ -199,7 +221,7 @@
   }
   function passMeta(id) { return (DATA && DATA.passes[id]) || { id: id, name: id, short: id, color: '#7cc4ff', blurb: '' }; }
 
-  /* ---------- selection state: URL > localStorage > default (all three) ---------- */
+  /* ---------- selection state: URL > localStorage > default (Jeff's three) ---------- */
   function initialSelection() {
     var params = new URLSearchParams(window.location.search);
     if (params.has('passes')) {
@@ -213,7 +235,7 @@
         return { set: new Set(saved.filter(function (p) { return PASS_ORDER.indexOf(p) >= 0; })), source: 'saved' };
       }
     } catch (e) { /* private mode etc. — fall through to default */ }
-    return { set: new Set(PASS_ORDER), source: 'default' };
+    return { set: new Set(DEFAULT_PASSES), source: 'default' };
   }
 
   function persistSelection() {
@@ -237,7 +259,11 @@
       if (!g.has_coords && r.has_coords) { g.lat = r.lat; g.lon = r.lon; g.has_coords = true; }
       g.entries.push(r);
     });
-    return Object.keys(byKey).map(function (k) { return byKey[k]; });
+    return Object.keys(byKey).map(function (k) {
+      var g = byKey[k];
+      g.entries.sort(function (a, b) { return PASS_ORDER.indexOf(a.pass) - PASS_ORDER.indexOf(b.pass); });
+      return g;
+    });
   }
 
   function daysBucket(days) {
@@ -247,6 +273,7 @@
     var n = parseInt(m[1], 10);
     if (n >= 7) return '7';
     if (n >= 5) return '5';
+    if (n >= 3) return '3';
     return '2';
   }
 
@@ -288,15 +315,18 @@
   function renderPicker() {
     var counts = {};
     DATA.resorts.forEach(function (r) { counts[r.pass] = (counts[r.pass] || 0) + 1; });
-    $('picker').innerHTML = PASS_ORDER.map(function (id) {
-      var p = passMeta(id), on = selected.has(id);
-      return '<button type="button" class="pass-card" data-pass="' + id + '" aria-pressed="' + on + '"' +
-        ' style="border-color:' + (on ? p.color : '') + '">' +
-        '<span class="top"><span class="dot" style="background:' + p.color + '"></span>' +
-        '<span class="name">' + esc(p.name) + '</span>' +
-        '<span class="check">' + (on ? '✓ Yours' : 'Add') + '</span></span>' +
-        '<span class="count">' + (counts[id] || 0) + ' <small>resorts in 2026–27</small></span>' +
-        '<span class="blurb" style="display:block">' + esc(p.blurb) + '</span></button>';
+    $('picker').innerHTML = PASS_GROUPS.map(function (group) {
+      return '<div class="pass-group"><h3>' + esc(group.label) + '</h3><div class="picker-grid">' +
+        group.ids.map(function (id) {
+          var p = passMeta(id), on = selected.has(id);
+          return '<button type="button" class="pass-card" data-pass="' + id + '" aria-pressed="' + on + '"' +
+            ' style="border-color:' + (on ? p.color : '') + '">' +
+            '<span class="top"><span class="dot" style="background:' + p.color + '"></span>' +
+            '<span class="name">' + esc(p.name) + '</span>' +
+            '<span class="check">' + (on ? '✓ Yours' : 'Add') + '</span></span>' +
+            '<span class="count">' + (counts[id] || 0) + ' <small>resorts in 2026–27</small></span>' +
+            '<span class="blurb" style="display:block">' + esc(p.blurb) + '</span></button>';
+        }).join('') + '</div></div>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('.pass-card'), function (btn) {
       btn.addEventListener('click', function () {
@@ -327,7 +357,11 @@
       if (!selected.has(id)) return;
       var n = DATA.resorts.filter(function (r) { return r.pass === id; }).length;
       var unlimited = DATA.resorts.filter(function (r) { return r.pass === id && /unlimited/i.test(r.days); }).length;
-      cards.push({ n: n, l: passMeta(id).short, d: unlimited ? unlimited + ' unlimited' : '2 days each' });
+      var dayCounts = {};
+      DATA.resorts.forEach(function (r) { if (r.pass === id) dayCounts[r.days] = (dayCounts[r.days] || 0) + 1; });
+      var commonDays = Object.keys(dayCounts).sort(function (a, b) { return dayCounts[b] - dayCounts[a]; })[0] || '';
+      cards.push({ n: n, l: passMeta(id).short,
+        d: unlimited ? unlimited + ' unlimited' : commonDays + ' each' });
     });
     if (topRegions.length) {
       cards.push({ n: Object.keys(regions).length, l: 'Regions',
@@ -355,7 +389,7 @@
     var list = $('list');
     if (!selected.size) {
       list.innerHTML = '<div class="empty"><b>No passes picked yet.</b><br>' +
-        'Tap Ikon Full, Epic Local or Indy Base above and your mountains appear here.</div>';
+        'Tap any pass above and your mountains appear here.</div>';
       $('list-sub').textContent = '';
       return;
     }
@@ -412,9 +446,9 @@
     }
     if (!map) {
       map = L.map('map', { scrollWheelZoom: false }).setView([42, -100], 3);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd', maxZoom: 18
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 18
       }).addTo(map);
       markerLayer = L.layerGroup().addTo(map);
     }
@@ -447,8 +481,20 @@
         ' no verified coordinates and appear in the list only.' : '.');
   }
 
+  function renderLegend() {
+    var items = PASS_ORDER.filter(function (id) { return selected.has(id); }).map(function (id) {
+      var p = passMeta(id);
+      return '<span class="item"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.short) + '</span>';
+    });
+    if (items.length > 1) {
+      items.push('<span class="item"><span class="dot multi"></span>On multiple selected passes</span>');
+    }
+    $('legend').innerHTML = items.join('');
+  }
+
   function renderAll() {
     renderPicker();
+    renderLegend();
     var visible = visibleGroups();
     renderStats(visible);
     renderMap(visible);

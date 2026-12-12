@@ -7,39 +7,72 @@ you can ski in the 2026-27 season, including days allowed and blackout dates.
 - Homepage: https://passes.jeffventures.org/
 - Shareable setups: append ?passes= with a comma-separated list of pass ids,
   e.g. https://passes.jeffventures.org/?passes=ikon,indy_base
-  (pass ids: ikon = Ikon Full, epic_local = Epic Local, indy_base = Indy Base;
+  (pass ids: ikon = Ikon Full, ikon_base = Ikon Base, epic = Epic Pass,
+  epic_local = Epic Local, tahoe_local = Tahoe Local, indy_base = Indy Base,
+  indy_plus = Indy+, indy_addon = Indy+ Add-On,
+  mountain_collective = Mountain Collective,
+  powder_alliance = Powder Alliance, cali = Cali Pass;
   ?passes=none opens with nothing selected). Selections also persist in the
   visitor's browser via localStorage. No accounts.
 - Machine-readable data: https://passes.jeffventures.org/data/resorts.json
-  (season, pass registry with names/colors/blurb, and 382 resort entries with
-  name, pass id, country, region, lat/lon where verified, days allowed,
-  blackout dates, notes and source URL).
+  (season, pass registry with names/colors/blurb, and 1,083 resort entries
+  covering 414 distinct resorts, with name, pass id, country, region,
+  lat/lon where verified, days allowed, blackout dates, notes and source URL).
 
 ## Coverage (2026-27, compiled December 2026)
 
 - Ikon Full: 92 destinations — unlimited at 18, 7 days at most partners,
   2 days at 14 Bonus Mountains. No blackout dates except Bonus Mountains
   (Dec 26-30, 2026; Jan 16-17, 2027; Feb 13-14, 2027).
+- Ikon Base: 74 destinations — unlimited at 15, 5 days at 58, 3 days at
+  Deer Valley; blackouts at select destinations; no Bonus Mountains, no
+  Alta, Jackson Hole, Snowbasin or Sun Valley.
+- Epic Pass: 59 destinations — unlimited at 42 Vail resorts (including
+  Vail, Beaver Creek, Whistler Blackcomb, Park City, Stowe and the three
+  Australian resorts), limited partner days at Telluride, Resorts of the
+  Canadian Rockies, Hakuba Valley, Rusutsu and European partners. No
+  blackout dates.
 - Epic Local: 42 resorts — unlimited at most Vail-owned North American
   resorts; peak blackouts at Park City, Heavenly, Northstar, Kirkwood and
   Stowe (Nov 27-28, 2026; Dec 26-31, 2026; Jan 16, 2027; Feb 13-14, 2027);
   10 days combined at Vail, Beaver Creek and Whistler Blackcomb; limited
   partner days in Europe and Japan.
+- Tahoe Local: 9 resorts — unlimited at Heavenly, Northstar and Kirkwood,
+  5 days total combined across Vail, Beaver Creek, Breckenridge, Keystone,
+  Crested Butte and Park City; peak blackouts at all nine; no Whistler.
 - Indy Base: 248 alpine resorts — 2 days each, 25% off a third day.
   Blackouts use published per-resort dates where available and the standard
   Indy Base windows otherwise (Dec 19, 2026-Jan 3, 2027; Jan 16-18, 2027;
   Feb 13-15, 2027; peak weekends Jan-Mar 2027). Cross-country-only centers
   and Allied (discount-only) resorts are excluded.
-- Total: 382 resort listings across 20 countries. Five Indy resorts have no
-  verified coordinates and are list-only, never guessed pins: Canmore Ski
-  Village, Onikoube, Shimokura, Yuzawa Nakazato (Japan) and White Pine
-  Resort (Wyoming).
+- Indy+: same 248 alpine resorts, 2 days each, no blackout dates.
+- Indy+ Add-On: same 248 alpine resorts, 2 days each, no blackout dates;
+  discounted for unrestricted season passholders at an Indy partner resort
+  and not valid at the home resort. (The Base Add-On variant has Indy Base
+  blackout dates instead.)
+- Mountain Collective: 27 destinations — 2 days each, unlimited 50% off
+  additional days, no blackout dates. Spring-promo passes add a bonus third
+  day at one chosen resort.
+- Powder Alliance: 18 resorts — not sold separately. Holders of a qualified
+  unrestricted season pass at a member resort get 3 free reciprocal days at
+  each other member resort, mostly Sunday-Friday non-holiday with
+  resort-specific holiday dates.
+- Cali Pass: 18 resorts — unlimited with no blackouts at Bear Valley,
+  Dodge Ridge, China Peak and Mountain High, plus 3 days each at the 14
+  other Powder Alliance resorts (mostly Sun-Fri, non-holiday). The College
+  Cali Pass covers only the core four.
+- Total: 1,083 resort listings, 414 distinct resorts, 20 countries. Five
+  Indy resorts have no verified coordinates and are list-only, never guessed
+  pins: Canmore Ski Village, Onikoube, Shimokura, Yuzawa Nakazato (Japan)
+  and White Pine Resort (Wyoming).
 
 ## Sources
 
-Official pass pages read December 2026: ikonpass.com, epicpass.com (pass page
-and peak-restricted dates), indyskipass.com resort directory. Pass rosters
-change — verify access, reservations and blackouts with the pass before a trip.
+Official pass pages read December 2026: ikonpass.com, epicpass.com (pass
+pages and peak-restricted dates), indyskipass.com (resort directory and
+Indy+ shop page), mountaincollective.com, powderalliance.com and member
+resort pages, thecalipass.com and member resort pages. Pass rosters change —
+verify access, reservations and blackouts with the pass before a trip.
 
 ## Related JeffVentures sites
 
