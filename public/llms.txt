@@ -1,0 +1,53 @@
+# Ski Pass Resorts — passes.jeffventures.org
+
+A configurable JeffVentures site: pick the ski passes you have and the page
+populates a map, a searchable resort list and a summary with every mountain
+you can ski in the 2026-27 season, including days allowed and blackout dates.
+
+- Homepage: https://passes.jeffventures.org/
+- Shareable setups: append ?passes= with a comma-separated list of pass ids,
+  e.g. https://passes.jeffventures.org/?passes=ikon,indy_base
+  (pass ids: ikon = Ikon Full, epic_local = Epic Local, indy_base = Indy Base;
+  ?passes=none opens with nothing selected). Selections also persist in the
+  visitor's browser via localStorage. No accounts.
+- Machine-readable data: https://passes.jeffventures.org/data/resorts.json
+  (season, pass registry with names/colors/blurb, and 382 resort entries with
+  name, pass id, country, region, lat/lon where verified, days allowed,
+  blackout dates, notes and source URL).
+
+## Coverage (2026-27, compiled December 2026)
+
+- Ikon Full: 92 destinations — unlimited at 18, 7 days at most partners,
+  2 days at 14 Bonus Mountains. No blackout dates except Bonus Mountains
+  (Dec 26-30, 2026; Jan 16-17, 2027; Feb 13-14, 2027).
+- Epic Local: 42 resorts — unlimited at most Vail-owned North American
+  resorts; peak blackouts at Park City, Heavenly, Northstar, Kirkwood and
+  Stowe (Nov 27-28, 2026; Dec 26-31, 2026; Jan 16, 2027; Feb 13-14, 2027);
+  10 days combined at Vail, Beaver Creek and Whistler Blackcomb; limited
+  partner days in Europe and Japan.
+- Indy Base: 248 alpine resorts — 2 days each, 25% off a third day.
+  Blackouts use published per-resort dates where available and the standard
+  Indy Base windows otherwise (Dec 19, 2026-Jan 3, 2027; Jan 16-18, 2027;
+  Feb 13-15, 2027; peak weekends Jan-Mar 2027). Cross-country-only centers
+  and Allied (discount-only) resorts are excluded.
+- Total: 382 resort listings across 20 countries. Five Indy resorts have no
+  verified coordinates and are list-only, never guessed pins: Canmore Ski
+  Village, Onikoube, Shimokura, Yuzawa Nakazato (Japan) and White Pine
+  Resort (Wyoming).
+
+## Sources
+
+Official pass pages read December 2026: ikonpass.com, epicpass.com (pass page
+and peak-restricted dates), indyskipass.com resort directory. Pass rosters
+change — verify access, reservations and blackouts with the pass before a trip.
+
+## Related JeffVentures sites
+
+- JeffVentures home: https://jeffventures.org
+- Videos: https://videos.jeffventures.org
+- Shows: https://shows.jeffventures.org
+- Parks: https://parks.jeffventures.org
+- Food: https://jeffeats.jeffventures.org
+- Ski conditions: https://tahoe.jeffventures.org, https://utah.jeffventures.org,
+  https://colorado.jeffventures.org, https://canada.jeffventures.org,
+  https://japan.jeffventures.org, https://icecoast.jeffventures.org

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ski Pass Resorts — Pick Your Passes, See Your Mountains | JeffVentures</title>
+<meta name="description" content="Pick the ski passes you have — Ikon Full, Epic Local, Indy Base — and see every resort you can ski in 2026-27 on one map and list, with days allowed and blackout dates. 382 resorts, 20 countries." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1526'/><polygon points='8,48 26,18 44,48' fill='%23f59e0b'/><polygon points='22,54 42,24 62,54' fill='%2338bdf8'/><polygon points='26,18 19,30 23,28 26,32 29,27 33,30' fill='%23ffffff'/></svg>" />
+<meta name="theme-color" content="#0b1526" />
+<meta property="og:title" content="Ski Pass Resorts — Pick Your Passes, See Your Mountains" />
+<meta property="og:description" content="Ikon Full, Epic Local and Indy Base resorts for 2026-27 on one configurable map: days allowed, blackouts, 382 resorts in 20 countries." />
+<meta property="og:url" content="https://passes.jeffventures.org/" />
+<meta property="og:type" content="website" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://jeffventures.org/nav.js" defer></script>
+<style>
+  :root{
+    --bg:#0b1526; --bg2:#0e1d33; --card:#13233c; --card2:#16294a; --line:#22395c;
+    --ink:#e8f1f8; --ink2:#aebdd0; --ink3:#7e93ab;
+    --blue:#7cc4ff; --red:#ff5a5a; --radius:14px;
+    --ikon:#f59e0b; --epic_local:#38bdf8; --indy_base:#34d399;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+  header{padding:30px 0 6px}
+  h1{margin:0;font-size:32px;letter-spacing:-.02em;line-height:1.15}
+  h1 span{color:var(--blue)}
+  .sub{color:var(--ink2);margin:8px 0 0;font-size:15.5px;max-width:760px}
+  h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  section{margin-top:30px}
+  .sec-sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+
+  /* pass picker */
+  .picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:18px}
+  .pass-card{text-align:left;cursor:pointer;background:var(--card);color:var(--ink);
+    border:2px solid var(--line);border-radius:var(--radius);padding:16px 16px 14px;
+    font:inherit;transition:border-color .15s,background .15s,opacity .15s;opacity:.62}
+  .pass-card:hover{background:var(--card2);opacity:.85}
+  .pass-card[aria-pressed="true"]{opacity:1;background:var(--card2)}
+  .pass-card .top{display:flex;align-items:center;gap:9px}
+  .pass-card .dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:2px solid rgba(255,255,255,.55)}
+  .pass-card .name{font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .pass-card .check{margin-left:auto;font-size:12px;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink3)}
+  .pass-card[aria-pressed="true"] .check{color:#0b1526;background:var(--blue);border-color:var(--blue)}
+  .pass-card .count{font-size:26px;font-weight:800;margin:8px 0 0}
+  .pass-card .count small{font-size:13px;font-weight:600;color:var(--ink3)}
+  .pass-card .blurb{color:var(--ink2);font-size:13.5px;margin:4px 0 0}
+  .picker-note{color:var(--ink3);font-size:13px;margin:10px 0 0}
+  .picker-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button.action{cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);
+    border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:600;font:inherit}
+  button.action:hover{background:var(--card2)}
+
+  /* summary */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat .n{font-size:27px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{color:var(--ink3);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .stat .d{color:var(--ink2);font-size:13px;margin-top:2px}
+
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 14px}
+  .controls input[type="search"],.controls select{
+    background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-size:14px;font:inherit;max-width:100%}
+  .controls input[type="search"]{flex:1 1 210px}
+  .controls select{flex:0 1 auto}
+
+  /* map */
+  #map{height:520px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg2);z-index:0}
+  @media (max-width:640px){#map{height:380px} h1{font-size:26px}}
+  .leaflet-popup-content{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .leaflet-popup-content b{font-size:15px}
+  .map-note{color:var(--ink3);font-size:12.5px;margin:8px 0 0}
+
+  /* list */
+  .region{margin-top:22px}
+  .region h3{font-size:16px;margin:0 0 10px;color:var(--ink)}
+  .region h3 small{color:var(--ink3);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .card h4{margin:0;font-size:16px;letter-spacing:-.01em}
+  .card .where{color:var(--ink3);font-size:13px;margin-top:1px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .badge{font-size:11.5px;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:3px 9px;color:#0b1526}
+  .detail{font-size:13.5px;color:var(--ink2);margin:8px 0 0}
+  .detail b{color:var(--ink)}
+  .blackout{color:#f5c66b}
+  .card .locate{margin-top:10px}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
+    padding:26px 18px;text-align:center;color:var(--ink2)}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--ink3);font-size:13px}
+  footer p{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ski Pass Resorts <span>2026–27</span></h1>
+    <p class="sub">Pick the passes you have and this page populates itself: every mountain you can ski,
+    on one map and one list, with days allowed and blackout dates. Ikon Full, Epic Local and Indy Base
+    to start — 382 resorts across 20 countries.</p>
+  </header>
+
+  <section aria-labelledby="picker-h">
+    <h2 id="picker-h">Your passes</h2>
+    <p class="sec-sub" id="picker-sub">Tap a pass to add or remove it. Your picks are saved on this device and encoded in the link, so you can share your exact setup.</p>
+    <div class="picker" id="picker"></div>
+    <div class="picker-actions">
+      <button class="action" id="select-all" type="button">Select all three</button>
+      <button class="action" id="clear-all" type="button">Clear</button>
+      <button class="action" id="copy-link" type="button">Copy share link</button>
+      <span class="picker-note" id="copy-note" role="status"></span>
+    </div>
+    <p class="picker-note" id="default-note"></p>
+  </section>
+
+  <section aria-labelledby="summary-h">
+    <h2 id="summary-h">Your season at a glance</h2>
+    <p class="sec-sub" id="summary-sub"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="map-h">
+    <h2 id="map-h">Map</h2>
+    <p class="sec-sub">Pins are colored by pass. A white-ringed pin is on more than one of your selected passes.</p>
+    <div id="map" role="application" aria-label="Map of resorts on your selected passes"></div>
+    <p class="map-note" id="map-note"></p>
+  </section>
+
+  <section aria-labelledby="list-h">
+    <h2 id="list-h">Resorts</h2>
+    <p class="sec-sub" id="list-sub"></p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search resorts, states, countries…" aria-label="Search resorts" />
+      <select id="f-country" aria-label="Filter by country"><option value="">All countries</option></select>
+      <select id="f-days" aria-label="Filter by days allowed">
+        <option value="">Any days</option>
+        <option value="unlimited">Unlimited</option>
+        <option value="7">7+ days</option>
+        <option value="5">5 days</option>
+        <option value="2">2 days</option>
+      </select>
+      <select id="f-blackouts" aria-label="Filter by blackout dates">
+        <option value="">Blackouts: any</option>
+        <option value="none">No blackout dates</option>
+        <option value="has">Has blackout dates</option>
+      </select>
+      <select id="f-sort" aria-label="Sort resorts">
+        <option value="region">Sort: region</option>
+        <option value="name">Sort: name</option>
+        <option value="pass">Sort: pass</option>
+      </select>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <footer>
+    <p><b>About this data.</b> Resort lists, days allowed and blackout dates compiled December 2026 for the
+    2026–27 season from the official pass pages:
+    <a href="https://www.ikonpass.com/en/shop-passes/ikon-pass">Ikon Pass</a>,
+    <a href="https://www.epicpass.com/passes/epic-local-pass.aspx">Epic Local</a> (plus Epic's
+    <a href="https://www.epicpass.com/info/peak-restricted-dates.aspx">peak-restricted dates</a>) and
+    <a href="https://www.indyskipass.com/our-resorts">Indy Pass</a>. Indy Base blackouts use published
+    per-resort dates where available and the standard Indy Base windows otherwise — confirm before you go.
+    Passes change their rosters; always verify access, reservations and blackouts with the pass before a trip.</p>
+    <p>Five Indy resorts have no verified coordinates yet and appear in the list only, never as guessed pins:
+    Canmore Ski Village, Onikoube, Shimokura and Yuzawa Nakazato (Japan), and White Pine Resort (Wyoming).</p>
+    <p>A <a href="https://jeffventures.org">JeffVentures</a> site. Map tiles © OpenStreetMap contributors, © CARTO.</p>
+  </footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Pass registry — add a pass here plus its resorts in data/resorts.json
+     (each resort entry carries a "pass" id) and the picker, map, list and
+     summary pick it up automatically. */
+  var PASS_ORDER = ['ikon', 'epic_local', 'indy_base'];
+  var LS_KEY = 'jv-passes-v1';
+
+  var DATA = null;          // {season, compiled, passes:{}, resorts:[]}
+  var GROUPS = [];          // resorts merged across passes: {key,name,region,country,lat,lon,has_coords,entries:[]}
+  var selected = new Set();
+  var map = null, markerLayer = null, markersByKey = {};
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function passMeta(id) { return (DATA && DATA.passes[id]) || { id: id, name: id, short: id, color: '#7cc4ff', blurb: '' }; }
+
+  /* ---------- selection state: URL > localStorage > default (all three) ---------- */
+  function initialSelection() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.has('passes')) {
+      var raw = params.get('passes') || '';
+      if (raw === 'none' || raw === '') return { set: new Set(), source: 'url' };
+      return { set: new Set(raw.split(',').filter(function (p) { return PASS_ORDER.indexOf(p) >= 0; })), source: 'url' };
+    }
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(LS_KEY) || 'null');
+      if (Array.isArray(saved)) {
+        return { set: new Set(saved.filter(function (p) { return PASS_ORDER.indexOf(p) >= 0; })), source: 'saved' };
+      }
+    } catch (e) { /* private mode etc. — fall through to default */ }
+    return { set: new Set(PASS_ORDER), source: 'default' };
+  }
+
+  function persistSelection() {
+    var list = PASS_ORDER.filter(function (p) { return selected.has(p); });
+    try { window.localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (e) {}
+    var url = new URL(window.location.href);
+    url.searchParams.set('passes', list.length ? list.join(',') : 'none');
+    window.history.replaceState(null, '', url.toString());
+  }
+
+  /* ---------- data ---------- */
+  function buildGroups(resorts) {
+    var byKey = {};
+    resorts.forEach(function (r) {
+      var key = r.name.toLowerCase() + '|' + r.region.toLowerCase();
+      if (!byKey[key]) {
+        byKey[key] = { key: key, name: r.name, region: r.region, country: r.country,
+                       lat: r.lat, lon: r.lon, has_coords: !!r.has_coords, entries: [] };
+      }
+      var g = byKey[key];
+      if (!g.has_coords && r.has_coords) { g.lat = r.lat; g.lon = r.lon; g.has_coords = true; }
+      g.entries.push(r);
+    });
+    return Object.keys(byKey).map(function (k) { return byKey[k]; });
+  }
+
+  function daysBucket(days) {
+    if (/unlimited/i.test(days)) return 'unlimited';
+    var m = String(days).match(/(\d+)\s*days/);
+    if (!m) return '';
+    var n = parseInt(m[1], 10);
+    if (n >= 7) return '7';
+    if (n >= 5) return '5';
+    return '2';
+  }
+
+  function visibleGroups() {
+    var q = $('q').value.trim().toLowerCase();
+    var country = $('f-country').value;
+    var days = $('f-days').value;
+    var blackouts = $('f-blackouts').value;
+    var out = [];
+    GROUPS.forEach(function (g) {
+      var entries = g.entries.filter(function (e) { return selected.has(e.pass); });
+      if (!entries.length) return;
+      if (country && g.country !== country) return;
+      if (days && !entries.some(function (e) { return daysBucket(e.days) === days; })) return;
+      if (blackouts === 'none' && entries.some(function (e) { return e.blackouts; })) return;
+      if (blackouts === 'has' && !entries.some(function (e) { return e.blackouts; })) return;
+      if (q) {
+        var hay = (g.name + ' ' + g.region + ' ' + g.country + ' ' +
+          entries.map(function (e) { return passMeta(e.pass).name; }).join(' ')).toLowerCase();
+        if (hay.indexOf(q) < 0) return;
+      }
+      out.push({ group: g, entries: entries });
+    });
+    var sort = $('f-sort').value;
+    out.sort(function (a, b) {
+      if (sort === 'name') return a.group.name.localeCompare(b.group.name);
+      if (sort === 'pass') {
+        var pa = PASS_ORDER.indexOf(a.entries[0].pass), pb = PASS_ORDER.indexOf(b.entries[0].pass);
+        if (pa !== pb) return pa - pb;
+        return a.group.name.localeCompare(b.group.name);
+      }
+      var r = a.group.region.localeCompare(b.group.region);
+      return r !== 0 ? r : a.group.name.localeCompare(b.group.name);
+    });
+    return out;
+  }
+
+  /* ---------- rendering ---------- */
+  function renderPicker() {
+    var counts = {};
+    DATA.resorts.forEach(function (r) { counts[r.pass] = (counts[r.pass] || 0) + 1; });
+    $('picker').innerHTML = PASS_ORDER.map(function (id) {
+      var p = passMeta(id), on = selected.has(id);
+      return '<button type="button" class="pass-card" data-pass="' + id + '" aria-pressed="' + on + '"' +
+        ' style="border-color:' + (on ? p.color : '') + '">' +
+        '<span class="top"><span class="dot" style="background:' + p.color + '"></span>' +
+        '<span class="name">' + esc(p.name) + '</span>' +
+        '<span class="check">' + (on ? '✓ Yours' : 'Add') + '</span></span>' +
+        '<span class="count">' + (counts[id] || 0) + ' <small>resorts in 2026–27</small></span>' +
+        '<span class="blurb" style="display:block">' + esc(p.blurb) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.pass-card'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-pass');
+        if (selected.has(id)) selected.delete(id); else selected.add(id);
+        $('default-note').textContent = '';
+        persistSelection();
+        renderAll();
+      });
+    });
+  }
+
+  function renderStats(visible) {
+    var totalGroups = GROUPS.filter(function (g) {
+      return g.entries.some(function (e) { return selected.has(e.pass); });
+    });
+    var countries = {}, regions = {};
+    totalGroups.forEach(function (g) {
+      countries[g.country] = true;
+      regions[g.region] = (regions[g.region] || 0) + 1;
+    });
+    var topRegions = Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a]; }).slice(0, 3);
+    var cards = [{
+      n: totalGroups.length, l: 'Resorts you can ski',
+      d: selected.size ? 'across ' + Object.keys(countries).length + ' countries' : 'pick a pass above to start'
+    }];
+    PASS_ORDER.forEach(function (id) {
+      if (!selected.has(id)) return;
+      var n = DATA.resorts.filter(function (r) { return r.pass === id; }).length;
+      var unlimited = DATA.resorts.filter(function (r) { return r.pass === id && /unlimited/i.test(r.days); }).length;
+      cards.push({ n: n, l: passMeta(id).short, d: unlimited ? unlimited + ' unlimited' : '2 days each' });
+    });
+    if (topRegions.length) {
+      cards.push({ n: Object.keys(regions).length, l: 'Regions',
+        d: 'biggest: ' + topRegions.map(function (r) { return r + ' (' + regions[r] + ')'; }).join(', ') });
+    }
+    $('stats').innerHTML = cards.map(function (c) {
+      return '<div class="stat"><div class="n">' + c.n + '</div><div class="l">' + esc(c.l) +
+        '</div><div class="d">' + esc(c.d) + '</div></div>';
+    }).join('');
+    $('summary-sub').textContent = selected.size
+      ? 'Showing ' + visible.length + ' of ' + totalGroups.length + ' resorts after filters.'
+      : 'No passes selected yet.';
+  }
+
+  function entryLine(e) {
+    var p = passMeta(e.pass);
+    var html = '<p class="detail"><b>' + esc(e.days) + '</b> on ' + esc(p.short);
+    if (e.blackouts) html += ' · <span class="blackout">Blackouts: ' + esc(e.blackouts) + '</span>';
+    else html += ' · No blackout dates';
+    if (e.notes) html += '<br>' + esc(e.notes);
+    return html + '</p>';
+  }
+
+  function renderList(visible) {
+    var list = $('list');
+    if (!selected.size) {
+      list.innerHTML = '<div class="empty"><b>No passes picked yet.</b><br>' +
+        'Tap Ikon Full, Epic Local or Indy Base above and your mountains appear here.</div>';
+      $('list-sub').textContent = '';
+      return;
+    }
+    if (!visible.length) {
+      list.innerHTML = '<div class="empty"><b>No resorts match those filters.</b><br>Try widening the search.</div>';
+      $('list-sub').textContent = '';
+      return;
+    }
+    $('list-sub').textContent = visible.length + ' resort' + (visible.length === 1 ? '' : 's') +
+      ' shown. Click “Show on map” to jump to a pin.';
+    var sort = $('f-sort').value;
+    var html = '', currentRegion = null;
+    visible.forEach(function (v) {
+      var g = v.group;
+      if (sort === 'region' && g.region !== currentRegion) {
+        currentRegion = g.region;
+        var n = visible.filter(function (x) { return x.group.region === currentRegion; }).length;
+        if (html) html += '</div></div>';
+        html += '<div class="region"><h3>' + esc(currentRegion) + ' <small>· ' + n + '</small></h3><div class="grid">';
+      } else if (!html) {
+        html += '<div class="region"><div class="grid">';
+      }
+      html += '<article class="card"><h4>' + esc(g.name) + '</h4>' +
+        '<div class="where">' + esc(g.region) + '</div><div class="badges">' +
+        v.entries.map(function (e) {
+          return '<span class="badge" style="background:' + passMeta(e.pass).color + '">' +
+            esc(passMeta(e.pass).short) + '</span>';
+        }).join('') + '</div>' +
+        v.entries.map(entryLine).join('') +
+        (g.has_coords
+          ? '<p class="locate"><button type="button" class="action" data-locate="' + esc(g.key) + '">Show on map</button></p>'
+          : '<p class="detail">List only — no verified coordinates yet.</p>') +
+        '</article>';
+    });
+    html += '</div></div>';
+    list.innerHTML = html;
+    Array.prototype.forEach.call(list.querySelectorAll('[data-locate]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var m = markersByKey[btn.getAttribute('data-locate')];
+        if (m && map) {
+          document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          map.setView(m.getLatLng(), Math.max(map.getZoom(), 7));
+          m.openPopup();
+        }
+      });
+    });
+  }
+
+  function renderMap(visible) {
+    markersByKey = {};
+    if (!window.L) {
+      $('map-note').textContent = 'Map library failed to load — the list below has everything.';
+      return;
+    }
+    if (!map) {
+      map = L.map('map', { scrollWheelZoom: false }).setView([42, -100], 3);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd', maxZoom: 18
+      }).addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+    }
+    markerLayer.clearLayers();
+    var bounds = [], noCoords = 0;
+    visible.forEach(function (v) {
+      var g = v.group;
+      if (!g.has_coords) { noCoords++; return; }
+      var multi = v.entries.length > 1;
+      var marker = L.circleMarker([g.lat, g.lon], {
+        radius: multi ? 8 : 6,
+        color: multi ? '#ffffff' : passMeta(v.entries[0].pass).color,
+        weight: multi ? 3 : 1.5,
+        fillColor: passMeta(v.entries[0].pass).color,
+        fillOpacity: 0.9
+      });
+      marker.bindPopup('<b>' + esc(g.name) + '</b><br>' + esc(g.region) +
+        v.entries.map(function (e) {
+          return '<br><b>' + esc(passMeta(e.pass).short) + ':</b> ' + esc(e.days) +
+            (e.blackouts ? '<br>Blackouts: ' + esc(e.blackouts) : '<br>No blackout dates') +
+            (e.notes ? '<br>' + esc(e.notes) : '');
+        }).join(''));
+      marker.addTo(markerLayer);
+      markersByKey[g.key] = marker;
+      bounds.push([g.lat, g.lon]);
+    });
+    if (bounds.length) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 6 });
+    $('map-note').textContent = bounds.length + ' pins shown' +
+      (noCoords ? '; ' + noCoords + ' listed resort' + (noCoords === 1 ? ' has' : 's have') +
+        ' no verified coordinates and appear in the list only.' : '.');
+  }
+
+  function renderAll() {
+    renderPicker();
+    var visible = visibleGroups();
+    renderStats(visible);
+    renderMap(visible);
+    renderList(visible);
+  }
+
+  /* ---------- boot ---------- */
+  var init = initialSelection();
+  selected = init.set;
+  if (init.source === 'default') {
+    $('default-note').textContent = 'Showing Jeff’s three passes as the demo — tap to make it yours.';
+  }
+
+  ['q', 'f-country', 'f-days', 'f-blackouts', 'f-sort'].forEach(function (id) {
+    $(id).addEventListener('input', function () { if (DATA) renderAll(); });
+    $(id).addEventListener('change', function () { if (DATA) renderAll(); });
+  });
+  $('select-all').addEventListener('click', function () {
+    selected = new Set(PASS_ORDER); $('default-note').textContent = '';
+    persistSelection(); if (DATA) renderAll();
+  });
+  $('clear-all').addEventListener('click', function () {
+    selected = new Set(); $('default-note').textContent = '';
+    persistSelection(); if (DATA) renderAll();
+  });
+  $('copy-link').addEventListener('click', function () {
+    persistSelection();
+    var done = function () { $('copy-note').textContent = 'Link copied — it opens with exactly these passes.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(window.location.href).then(done, function () {
+        $('copy-note').textContent = window.location.href;
+      });
+    } else {
+      $('copy-note').textContent = window.location.href;
+    }
+  });
+
+  fetch('data/resorts.json')
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      DATA = data;
+      GROUPS = buildGroups(data.resorts);
+      var countries = {};
+      data.resorts.forEach(function (r) { countries[r.country] = true; });
+      $('f-country').innerHTML = '<option value="">All countries</option>' +
+        Object.keys(countries).sort().map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+        }).join('');
+      renderAll();
+    })
+    .catch(function (err) {
+      $('list').innerHTML = '<div class="empty"><b>Resort data failed to load</b> (' + esc(err.message) +
+        '). Refresh to try again.</div>';
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# passes.jeffventures.org — Cloudflare Worker
+#
+# Deploy: Workers Builds auto-deploys from the GitHub repo on push to main.
+# Manual fallback: npx wrangler deploy
+
+name = "jeffventures-passes"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Serve ./public (index.html + data/resorts.json) as static assets.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Custom domain — add in the Cloudflare dashboard after connecting the repo:
+# Workers & Pages → jeffventures-passes → Settings → Domains →
+# Add custom domain → passes.jeffventures.org.
+# Uncomment to manage the route from wrangler instead:
+# [[routes]]
+# pattern = "passes.jeffventures.org"
+# custom_domain = true
+
+[observability]
+enabled = true
+head_sampling_rate = 1
