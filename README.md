@@ -44,3 +44,7 @@ and coordinates for any resort not already in the dataset.
 Workers Builds auto-deploys from this repo on push to `main`. The custom
 domain `passes.jeffventures.org` is attached in the Cloudflare dashboard
 (Workers & Pages → jeffventures-passes → Settings → Domains).
+
+## Support
+
+[☕ Buy me a coffee](https://buymeacoffee.com/jeffventures)
